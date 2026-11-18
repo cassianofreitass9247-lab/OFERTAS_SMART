@@ -42,6 +42,9 @@ export type Produto = {
   disponibilidade: Disponibilidade;
   status_publicacao: StatusPublicacao;
   destaque: boolean;
+  /** true = escolhido pela rodada semanal; false = marcado à mão (fixo). Ausente até a migração 0015 ser aplicada. */
+  destaque_auto?: boolean;
+  destaque_em?: string | null;
   preco_atualizado_em: string;
   preco_verificado_em: string | null;
   origem_atualizada_em: string;
@@ -66,6 +69,18 @@ type ProdutoGravavel = {
   status_publicacao?: StatusPublicacao;
   destaque?: boolean;
   preco_anterior?: null;
+};
+
+export type DestaquesConfig = {
+  id: number;
+  ativo: boolean;
+  /** 0 = domingo ... 6 = sábado (Brasília). */
+  dia_semana: number;
+  hora_execucao: number;
+  ultima_rodada: string | null;
+  ultima_execucao: string | null;
+  ultimo_resultado: string | null;
+  atualizado_em: string;
 };
 
 export type HistoricoPreco = { id: number; produto_id: string; preco: number; registrado_em: string };
@@ -237,6 +252,12 @@ export type Database = {
         Update: Partial<Pick<AutomacaoConfig, "ativo" | "limite_diario" | "vendas_min" | "nota_min" | "desconto_min" | "comissao_min" | "dias_semana" | "hora_execucao" | "precos_ativo" | "erros_seguidos" | "pausado_motivo" | "atualizado_em">>;
         Relationships: [];
       };
+      destaques_config: {
+        Row: DestaquesConfig;
+        Insert: never;
+        Update: Partial<Pick<DestaquesConfig, "ativo" | "dia_semana" | "hora_execucao" | "atualizado_em">>;
+        Relationships: [];
+      };
       cupons: { Row: Cupom; Insert: CupomGravavel; Update: Partial<CupomGravavel>; Relationships: [] };
       pedido_opcoes: SomenteLeitura<PedidoOpcao>;
       pedidos: {
@@ -249,6 +270,9 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       eh_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      destaques_previa: { Args: Record<PropertyKey, never>; Returns: Json };
+      destaques_rodar_admin: { Args: Record<PropertyKey, never>; Returns: Json };
+      destaques_rodar_agendado: { Args: { p_chave: string }; Returns: Json };
       registrar_clique: {
         Args: { p_produto: string; p_canal?: string; p_campanha?: string | null; p_pais?: string | null; p_estado?: string | null; p_cidade?: string | null };
         Returns: string | null;

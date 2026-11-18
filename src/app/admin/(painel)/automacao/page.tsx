@@ -5,6 +5,7 @@ import { configShopee } from "@/lib/shopee";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { NOMES_DIAS_CURTOS, proximaExecucao } from "@/lib/automacao";
 import { PRODUTOS_POR_EXECUCAO } from "@/lib/precos";
+import { BlocoDestaques } from "@/components/admin/BlocoDestaques";
 import { alternarAutomacao, alternarPrecos, conferirPrecosAgora, rodarAutomacaoAgora, salvarAgenda, salvarAutomacao } from "../../automacao-acoes";
 
 export const metadata: Metadata = { title: "Automação" };
@@ -33,6 +34,8 @@ export default async function PaginaAutomacao({ searchParams }: { searchParams: 
         <Link href="/admin/shopee/lote" className="underline">Importar em lote</Link>, com o botão &ldquo;Desfazer lote&rdquo;.
       </p>
       <Aviso parametros={p} />
+
+      <BlocoDestaques sb={sb} />
 
       {error || !c ? (
         <p role="alert" className="rounded-md border border-laranja bg-laranja-claro p-3 text-sm">

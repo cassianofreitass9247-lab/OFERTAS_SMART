@@ -120,8 +120,9 @@ export function FormularioProduto({ produto, categorias }: Props) {
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="destaque" defaultChecked={marcado("destaque", p?.destaque)} className="size-4" />
-        Mostrar em “Em destaque” na página inicial
+        ★ Mostrar em “Em destaque” na página inicial
       </label>
+      <p className="-mt-3 text-xs text-cinza">Marcado à mão = destaque fixo: a rodada semanal automática não remove nem troca este produto (ele ocupa uma das 6 vagas).</p>
 
       {estado.erro && <p role="alert" className="rounded-md border border-laranja bg-laranja-claro p-3 text-sm">{estado.erro}</p>}
 
