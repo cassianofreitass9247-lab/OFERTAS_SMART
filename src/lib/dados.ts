@@ -1,5 +1,6 @@
 // Leituras públicas do site (visitante anônimo). As políticas do banco garantem
 // que só produtos publicados e categorias ativas saiam daqui.
+import { cache } from "react";
 import type { Categoria, Cupom, HistoricoPreco, Produto } from "./database.types";
 import { clientePublico } from "./supabase/publico";
 import { escaparBusca } from "./texto";
@@ -36,6 +37,18 @@ export type Filtros = {
 function falha(contexto: string, mensagem: string): never {
   throw new Error(`Não foi possível carregar ${contexto}: ${mensagem}`);
 }
+
+/** Enfeites de Natal ligados agora? Um erro do banco (ou a migração 0016 ainda não aplicada) conta como "não": o tema nunca derruba a página. */
+export const modoNatalAtivo = cache(async (): Promise<boolean> => {
+  try {
+    const sb = clientePublico();
+    if (!sb) return false;
+    const { data, error } = await sb.rpc("modo_natal_ativo");
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+});
 
 export async function listarCategorias(): Promise<Categoria[]> {
   const sb = clientePublico();

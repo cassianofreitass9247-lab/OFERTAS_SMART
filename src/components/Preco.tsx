@@ -28,7 +28,7 @@ export function SeloDesconto({ desconto, grande }: { desconto: number; grande?: 
     );
   }
   return (
-    <span className="preco rounded-lg border-2 border-tinta bg-neon px-2 py-0.5 text-base font-extrabold text-tinta">
+    <span className="vm-selo preco rounded-lg border-2 border-tinta bg-neon px-2 py-0.5 text-base font-extrabold text-tinta">
       <span className="sr-only">Desconto de {desconto}%</span>
       <span aria-hidden="true">-{desconto}%</span>
     </span>

@@ -17,7 +17,8 @@ import { BotaoSalvar } from "@/components/site/Salvos";
 import { VitrineCategorias } from "@/components/site/VitrineCategorias";
 import { INSTAGRAM_URL, TELEGRAM_URL, WHATSAPP_URL } from "@/lib/config";
 import { AvisoCupons } from "@/components/site/AvisoCupons";
-import { categoriasComCupom, listarCategorias, listarCuponsOuNada, listarProdutos } from "@/lib/dados";
+import { categoriasComCupom, listarCategorias, listarCuponsOuNada, listarProdutos, modoNatalAtivo } from "@/lib/dados";
+import { IconeArvore, NatalNeve } from "@/components/site/Natal";
 import { formatarDataHora, formatarPreco } from "@/lib/texto";
 import { F, MARCA } from "@/lib/marca";
 
@@ -25,13 +26,17 @@ import { F, MARCA } from "@/lib/marca";
 export const dynamic = "force-dynamic";
 
 export default async function PaginaInicial() {
-  const [categorias, destaques, promocoes, recentes, cupons] = await Promise.all([
+  const [categorias, destaques, promocoes, recentes, cupons, natal] = await Promise.all([
     listarCategorias(),
     listarProdutos({ soDestaques: true, limite: 8 }),
     listarProdutos({ soPromocoes: true, ordenar: "maior-desconto", limite: 5 }),
     listarProdutos({ limite: 24 }),
     listarCuponsOuNada(),
+    modoNatalAtivo(),
   ]);
+  // Seção de Natal: só com o Modo Natal no ar e a categoria "Natal 2026" com produtos publicados.
+  const categoriaNatal = natal ? categorias.find((c) => c.slug === "natal-2026") : undefined;
+  const natalProdutos = categoriaNatal ? await listarProdutos({ categoriaId: categoriaNatal.id, ordenar: "maior-desconto", limite: 4 }) : null;
   const comCupom = categoriasComCupom(cupons);
   const nomes = new Map(categorias.map((c) => [c.id, c.nome]));
   const [principal, ...quedas] = promocoes.itens;
@@ -43,8 +48,9 @@ export default async function PaginaInicial() {
   return (
     <>
       {/* Apresentação */}
-      <section className="border-b-[3px] border-tinta bg-neon">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-14 px-4 pt-10 pb-14 sm:px-8 lg:pt-16 lg:pb-20">
+      <section className="relative border-b-[3px] border-tinta bg-neon">
+        {natal && <NatalNeve />}
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-center gap-14 px-4 pt-10 pb-14 sm:px-8 lg:pt-16 lg:pb-20">
           <div className="min-w-0 flex-[1_1_480px]">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-tinta bg-white px-3.5 py-1.5 text-[15px] font-bold">
               <IconeEstrela tamanho={16} />
@@ -118,6 +124,34 @@ export default async function PaginaInicial() {
       {/* Aviso de cupons: só aparece com cupom vigente; os valores ficam em /cupons */}
       {cupons.length > 0 && <AvisoCupons />}
 
+      {/* Natal 2026 (Modo Natal) */}
+      {categoriaNatal && natalProdutos && natalProdutos.itens.length > 0 && (
+        <section id="natal" className="mt-16 scroll-mt-48 border-y-[3px] border-tinta bg-tinta text-white lg:mt-24">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 lg:py-20">
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+              <div>
+                <p className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-white bg-sol px-3.5 py-1 text-sm font-black text-tinta">
+                  <IconeArvore tamanho={18} />
+                  {categoriaNatal.nome}
+                </p>
+                <h2 className="vm-titulo">Achadinhos de Natal</h2>
+                <p className="mt-3 max-w-[52ch] text-lg text-[#d7c8f5]">
+                  Decoração, presentes e ceia. O desconto só aparece quando o preço caiu de verdade.
+                </p>
+              </div>
+              <Link href={`/categorias/${categoriaNatal.slug}`} className="text-[17px] font-bold text-white underline decoration-sol decoration-[3px] underline-offset-4">
+                Ver tudo de Natal
+              </Link>
+            </div>
+            <ul className="grid grid-cols-2 gap-3 text-tinta sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+              {natalProdutos.itens.map((p) => (
+                <CartaoProduto key={p.id} produto={p} categoria={categoriaNatal.nome} comCupom={!!p.categoria_id && comCupom.has(p.categoria_id)} />
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       {/* Em destaque (produtos marcados no painel) */}
       {destaques.itens.length > 0 && (
         <section id="destaques" className="mx-auto max-w-7xl scroll-mt-48 px-4 pt-16 pb-4 sm:px-8 lg:pt-24">
@@ -157,7 +191,7 @@ export default async function PaginaInicial() {
           </div>
 
           <div className="flex flex-wrap gap-7">
-            <article className="vm-cartao relative flex min-w-0 flex-[1_1_480px] flex-col gap-4 rounded-[30px] border-[3px] border-tinta bg-pessego p-5 shadow-duro sm:p-6">
+            <article className="vm-cartao vm-laco relative flex min-w-0 flex-[1_1_480px] flex-col gap-4 rounded-[30px] border-[3px] border-tinta bg-pessego p-5 shadow-duro sm:p-6">
               <div className="relative rounded-[22px] border-2 border-tinta bg-white">
                 <div className="mx-auto max-w-[360px] overflow-hidden rounded-[22px]">
                   <ImagemProduto url={principal.imagem_url} nome={principal.nome} prioridade />

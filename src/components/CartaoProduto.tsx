@@ -10,7 +10,7 @@ const fundo = (id: string) => FUNDOS[id.charCodeAt(0) % FUNDOS.length];
 export function CartaoProduto({ produto, categoria, comCupom = false }: { produto: ProdutoCartao; categoria?: string; comCupom?: boolean }) {
   const desconto = produto.preco_anterior !== null && produto.desconto_percentual ? produto.desconto_percentual : null;
   return (
-    <li className="vm-cartao relative flex flex-col gap-2.5 rounded-3xl border-[2.5px] border-tinta bg-white p-3">
+    <li className="vm-cartao vm-laco relative flex flex-col gap-2.5 rounded-3xl border-[2.5px] border-tinta bg-white p-3">
       <div className={`relative overflow-hidden rounded-2xl ${produto.imagem_url ? "bg-white" : fundo(produto.id)}`}>
         <ImagemProduto url={produto.imagem_url} nome={produto.nome} />
         {desconto && (

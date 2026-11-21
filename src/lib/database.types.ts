@@ -71,6 +71,16 @@ type ProdutoGravavel = {
   preco_anterior?: null;
 };
 
+export type TemaConfig = {
+  id: number;
+  natal_ativo: boolean;
+  /** Primeiro dia com enfeites (Brasília), AAAA-MM-DD. */
+  natal_inicio: string;
+  /** Dia em que os enfeites saem (já sem enfeites nesse dia), AAAA-MM-DD. */
+  natal_fim: string;
+  atualizado_em: string;
+};
+
 export type DestaquesConfig = {
   id: number;
   ativo: boolean;
@@ -258,6 +268,12 @@ export type Database = {
         Update: Partial<Pick<DestaquesConfig, "ativo" | "dia_semana" | "hora_execucao" | "atualizado_em">>;
         Relationships: [];
       };
+      tema_config: {
+        Row: TemaConfig;
+        Insert: never;
+        Update: Partial<Pick<TemaConfig, "natal_ativo" | "natal_inicio" | "natal_fim" | "atualizado_em">>;
+        Relationships: [];
+      };
       cupons: { Row: Cupom; Insert: CupomGravavel; Update: Partial<CupomGravavel>; Relationships: [] };
       pedido_opcoes: SomenteLeitura<PedidoOpcao>;
       pedidos: {
@@ -270,6 +286,7 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       eh_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      modo_natal_ativo: { Args: Record<PropertyKey, never>; Returns: boolean };
       destaques_previa: { Args: Record<PropertyKey, never>; Returns: Json };
       destaques_rodar_admin: { Args: Record<PropertyKey, never>; Returns: Json };
       destaques_rodar_agendado: { Args: { p_chave: string }; Returns: Json };

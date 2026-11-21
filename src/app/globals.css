@@ -130,3 +130,48 @@ html {
     @apply font-semibold text-tinta underline decoration-neon decoration-2 underline-offset-2;
   }
 }
+
+/* ===== Modo Natal (liga/desliga no painel; atributo data-natal no layout do site) ===== */
+.vm-luzes { display: flex; height: 40px; overflow: hidden; background: var(--color-tinta); border-bottom: 3px solid var(--color-tinta); }
+.vm-luz {
+  position: relative; flex: none; width: 44px; height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='16' viewBox='0 0 60 16'%3E%3Cpath d='M0 1 Q30 15 60 1' fill='none' stroke='%23a894cf' stroke-width='2'/%3E%3C/svg%3E") no-repeat top left / 44px 14px;
+}
+.vm-luz i {
+  position: absolute; left: 15px; top: 7px; width: 13px; height: 19px; border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  background: var(--c); box-shadow: 0 0 12px 3px var(--c); animation: vmBrilho 3.2s ease-in-out infinite; animation-delay: var(--d);
+}
+.vm-luz i::before { content: ""; position: absolute; left: 2.5px; top: -6px; width: 8px; height: 7px; border-radius: 2px 2px 0 0; background: #8f7cb8; }
+.vm-luz:nth-child(5n + 1) { --c: #fd6002; }
+.vm-luz:nth-child(5n + 2) { --c: #fdb103; }
+.vm-luz:nth-child(5n + 3) { --c: #f6f0ff; }
+.vm-luz:nth-child(5n + 4) { --c: #fd8103; }
+.vm-luz:nth-child(5n) { --c: #fdb103; }
+@keyframes vmBrilho {
+  0%, 100% { opacity: 0.55; box-shadow: 0 0 6px 1px var(--c); }
+  50% { opacity: 1; box-shadow: 0 0 14px 4px var(--c); }
+}
+@media (min-width: 641px) {
+  .vm-luz { width: 60px; background-size: 60px 16px; }
+  .vm-luz i { left: 23px; width: 14px; height: 21px; }
+  .vm-luz i::before { left: 3px; }
+}
+
+.vm-neve { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.vm-neve b { position: absolute; top: -14px; border-radius: 50%; background: #fff; animation: vmNeve linear infinite; }
+@keyframes vmNeve {
+  from { transform: translate3d(0, -20px, 0); }
+  to { transform: translate3d(var(--dx), 110vh, 0); }
+}
+
+/* estrela nos selos de desconto e laço discreto no topo dos cartões */
+[data-natal] .vm-selo::before { content: "★"; margin-right: 4px; font-size: 0.8em; font-style: normal; }
+[data-natal] .vm-laco::before {
+  content: ""; position: absolute; left: 50%; top: -14px; width: 42px; height: 26px; transform: translateX(-50%); z-index: 3; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='26' viewBox='0 0 42 26'%3E%3Cpath d='M21 14 L3 4 Q-1 13 3 22 Z' fill='%23fd6002' stroke='%231c0152' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M21 14 L39 4 Q43 13 39 22 Z' fill='%23fd6002' stroke='%231c0152' stroke-width='2.2' stroke-linejoin='round'/%3E%3Crect x='16' y='8' width='10' height='12' rx='3' fill='%23fdb103' stroke='%231c0152' stroke-width='2.2'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-luz i { animation: none; opacity: 1; }
+  .vm-neve { display: none; }
+}
