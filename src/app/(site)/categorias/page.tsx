@@ -3,10 +3,16 @@ import Link from "next/link";
 import { Cabecalho, Conteudo } from "@/components/site/Cabecalho";
 import { IconeCategoria, IconeSeta } from "@/components/site/Icones";
 import { listarCategorias } from "@/lib/dados";
+import { metaSocial } from "@/lib/seo";
 
 // Dados ao vivo: a página é montada a cada acesso (não é gerada no build).
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Categorias", description: "Achadinhos da Shopee organizados por categoria.", alternates: { canonical: "/categorias" } };
+export const metadata: Metadata = {
+  title: "Categorias",
+  description: "Achadinhos da Shopee organizados por categoria.",
+  alternates: { canonical: "/categorias" },
+  ...metaSocial({ titulo: "Categorias", descricao: "Achadinhos da Shopee organizados por categoria.", caminho: "/categorias" }),
+};
 
 const CORES = ["bg-neon", "bg-sol", "bg-pessego", "bg-white"];
 

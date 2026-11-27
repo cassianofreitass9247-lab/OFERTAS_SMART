@@ -1,3 +1,4 @@
+import { metaSocial } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CartaoCupom } from "@/components/site/CartaoCupom";
@@ -12,6 +13,11 @@ export const metadata: Metadata = {
   title: "Cupons da Shopee",
   description: `Cupons e vouchers da Shopee separados ${F.pela}, com o prazo de validade de cada um.`,
   alternates: { canonical: "/cupons" },
+  ...metaSocial({
+    titulo: "Cupons da Shopee",
+    descricao: `Cupons e vouchers da Shopee separados ${F.pela}, com o prazo de validade de cada um.`,
+    caminho: "/cupons",
+  }),
 };
 
 export default async function PaginaCupons() {

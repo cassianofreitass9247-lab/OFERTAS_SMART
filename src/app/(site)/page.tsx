@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- foto local, sem otimizador pago */
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CartaoProduto } from "@/components/CartaoProduto";
 import { ImagemProduto } from "@/components/ImagemProduto";
@@ -22,9 +23,18 @@ import { BfChuva, IconeBf } from "@/components/site/BlackFriday";
 import { IconeArvore, NatalNeve } from "@/components/site/Natal";
 import { formatarDataHora, formatarPreco } from "@/lib/texto";
 import { F, MARCA } from "@/lib/marca";
+import { JsonLd } from "@/components/site/JsonLd";
+import { NOME_SITE } from "@/lib/config";
+import { metaSocial, organizacaoLd, siteLd } from "@/lib/seo";
 
 // Dados ao vivo: a página é montada a cada acesso (não é gerada no build).
 export const dynamic = "force-dynamic";
+
+const TITULO_HOME = `${NOME_SITE}: achadinhos da Shopee garimpados ${F.pela}`;
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  ...metaSocial({ titulo: TITULO_HOME, descricao: MARCA.descricaoSite, caminho: "/" }),
+};
 
 export default async function PaginaInicial() {
   const [categorias, destaques, promocoes, recentes, cupons, tema] = await Promise.all([
@@ -50,6 +60,7 @@ export default async function PaginaInicial() {
 
   return (
     <>
+      <JsonLd dados={[organizacaoLd(), siteLd()]} />
       {/* Apresentação */}
       <section className="relative border-b-[3px] border-tinta bg-neon">
         {natal && <NatalNeve />}

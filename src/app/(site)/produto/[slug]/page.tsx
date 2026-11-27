@@ -12,6 +12,8 @@ import { historicoDePrecos, listarCategorias, listarCuponsOuNada, obterProduto }
 import { formatarData, formatarDataHora, formatarPreco } from "@/lib/texto";
 import { analisarVideo } from "@/lib/video";
 import { F, MARCA } from "@/lib/marca";
+import { JsonLd } from "@/components/site/JsonLd";
+import { breadcrumbLd, descricaoProduto, metaSocial, produtoLd, tituloProduto } from "@/lib/seo";
 
 // Dados ao vivo: a página é montada a cada acesso (não é gerada no build).
 export const dynamic = "force-dynamic";
@@ -21,12 +23,14 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const produto = await obterProduto((await params).slug);
   if (!produto) return { title: "Oferta não encontrada" };
+  const titulo = tituloProduto(produto.nome);
+  const descricao = descricaoProduto(produto);
   return {
-    title: produto.nome,
-    description: (produto.descricao ?? `${produto.nome} por ${formatarPreco(produto.preco_atual)} na Shopee.`).slice(0, 160),
+    title: titulo,
+    description: descricao,
     alternates: { canonical: `/produto/${produto.slug}` },
     robots: produto.ficticio ? { index: false, follow: false } : undefined,
-    openGraph: { title: produto.nome, images: produto.imagem_url ? [produto.imagem_url] : undefined },
+    ...metaSocial({ titulo: produto.nome, descricao, caminho: `/produto/${produto.slug}`, imagem: produto.imagem_url }),
   };
 }
 
@@ -46,6 +50,19 @@ export default async function PaginaProduto({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-7xl px-4 py-8 sm:px-8 lg:py-12">
+      {!produto.ficticio && (
+        <JsonLd
+          dados={[
+            produtoLd(produto, categoria),
+            breadcrumbLd([
+              { nome: "Início", caminho: "/" },
+              { nome: "Ofertas", caminho: "/ofertas" },
+              ...(categoria ? [{ nome: categoria.nome, caminho: `/categorias/${categoria.slug}` }] : []),
+              { nome: produto.nome, caminho: `/produto/${produto.slug}` },
+            ]),
+          ]}
+        />
+      )}
       <nav aria-label="Você está em" className="mb-6 flex flex-wrap gap-2 text-sm font-semibold">
         <Link href="/ofertas" className="rounded-full border-2 border-tinta bg-white px-3 py-1 text-tinta no-underline">Ofertas</Link>
         {categoria && (

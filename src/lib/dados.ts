@@ -117,7 +117,8 @@ export async function listarProdutos(f: Filtros = {}): Promise<{ itens: ProdutoC
   return { itens: data, total: count ?? data.length };
 }
 
-export async function obterProduto(slug: string): Promise<Produto | null> {
+// cache: generateMetadata e a página pedem o mesmo produto na mesma requisição; uma consulta só.
+export const obterProduto = cache(async (slug: string): Promise<Produto | null> => {
   const sb = clientePublico();
   if (!sb) return null;
   const { data, error } = await sb
@@ -128,7 +129,7 @@ export async function obterProduto(slug: string): Promise<Produto | null> {
     .maybeSingle();
   if (error) falha("o produto", error.message);
   return data;
-}
+});
 
 export async function historicoDePrecos(produtoId: string, limite = 12): Promise<HistoricoPreco[]> {
   const sb = clientePublico();
@@ -143,12 +144,21 @@ export async function historicoDePrecos(produtoId: string, limite = 12): Promise
   return data;
 }
 
-export async function slugsParaSitemap(): Promise<{ produtos: { slug: string; atualizado_em: string }[]; categorias: string[] }> {
+export type ItemSitemap = { slug: string; atualizado_em: string; imagem_url?: string | null };
+
+export async function slugsParaSitemap(): Promise<{ produtos: ItemSitemap[]; categorias: ItemSitemap[] }> {
   const sb = clientePublico();
   if (!sb) return { produtos: [], categorias: [] };
   const [p, c] = await Promise.all([
-    sb.from("produtos").select("slug, atualizado_em").eq("status_publicacao", "publicado").eq("ficticio", false).order("atualizado_em", { ascending: false }).limit(5000),
-    sb.from("categorias").select("slug").eq("ativa", true),
+    sb.from("produtos").select("slug, atualizado_em, imagem_url, categoria_id").eq("status_publicacao", "publicado").eq("ficticio", false).order("atualizado_em", { ascending: false }).limit(5000),
+    sb.from("categorias").select("id, slug, criado_em").eq("ativa", true),
   ]);
-  return { produtos: p.data ?? [], categorias: (c.data ?? []).map((x) => x.slug) };
+  const produtos = p.data ?? [];
+  // Data de uma categoria = a do produto mais recente dela (a lista veio ordenada do mais novo para o mais antigo).
+  const recente = new Map<string, string>();
+  for (const x of produtos) if (x.categoria_id && !recente.has(x.categoria_id)) recente.set(x.categoria_id, x.atualizado_em);
+  return {
+    produtos: produtos.map(({ slug, atualizado_em, imagem_url }) => ({ slug, atualizado_em, imagem_url })),
+    categorias: (c.data ?? []).map((x) => ({ slug: x.slug, atualizado_em: recente.get(x.id) ?? x.criado_em })),
+  };
 }

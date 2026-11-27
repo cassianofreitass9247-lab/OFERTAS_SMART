@@ -20,12 +20,16 @@ export const metadata: Metadata = {
     google: "h_5tsvo0hc4tqUcYI84e_IjQ2n4fZdcZHvC3PF4ZpeA",
   },
 
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+
   openGraph: {
     siteName: NOME_SITE,
     locale: "pt_BR",
     type: "website",
     images: [MARCA.foto],
   },
+
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
