@@ -6,6 +6,7 @@ import { clienteServidor } from "@/lib/supabase/servidor";
 import { NOMES_DIAS_CURTOS, proximaExecucao } from "@/lib/automacao";
 import { PRODUTOS_POR_EXECUCAO } from "@/lib/precos";
 import { BlocoDestaques } from "@/components/admin/BlocoDestaques";
+import { BlocoBlackFriday } from "@/components/admin/BlocoBlackFriday";
 import { BlocoNatal } from "@/components/admin/BlocoNatal";
 import { alternarAutomacao, alternarPrecos, conferirPrecosAgora, rodarAutomacaoAgora, salvarAgenda, salvarAutomacao } from "../../automacao-acoes";
 
@@ -37,6 +38,8 @@ export default async function PaginaAutomacao({ searchParams }: { searchParams: 
       <Aviso parametros={p} />
 
       <BlocoDestaques sb={sb} />
+
+      <BlocoBlackFriday sb={sb} />
 
       <BlocoNatal sb={sb} />
 

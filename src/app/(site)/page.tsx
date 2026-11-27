@@ -17,7 +17,8 @@ import { BotaoSalvar } from "@/components/site/Salvos";
 import { VitrineCategorias } from "@/components/site/VitrineCategorias";
 import { INSTAGRAM_URL, TELEGRAM_URL, WHATSAPP_URL } from "@/lib/config";
 import { AvisoCupons } from "@/components/site/AvisoCupons";
-import { categoriasComCupom, listarCategorias, listarCuponsOuNada, listarProdutos, modoNatalAtivo } from "@/lib/dados";
+import { categoriasComCupom, listarCategorias, listarCuponsOuNada, listarProdutos, temaAtivo } from "@/lib/dados";
+import { BfChuva, IconeBf } from "@/components/site/BlackFriday";
 import { IconeArvore, NatalNeve } from "@/components/site/Natal";
 import { formatarDataHora, formatarPreco } from "@/lib/texto";
 import { F, MARCA } from "@/lib/marca";
@@ -26,14 +27,16 @@ import { F, MARCA } from "@/lib/marca";
 export const dynamic = "force-dynamic";
 
 export default async function PaginaInicial() {
-  const [categorias, destaques, promocoes, recentes, cupons, natal] = await Promise.all([
+  const [categorias, destaques, promocoes, recentes, cupons, tema] = await Promise.all([
     listarCategorias(),
     listarProdutos({ soDestaques: true, limite: 8 }),
     listarProdutos({ soPromocoes: true, ordenar: "maior-desconto", limite: 5 }),
     listarProdutos({ limite: 24 }),
     listarCuponsOuNada(),
-    modoNatalAtivo(),
+    temaAtivo(),
   ]);
+  const bf = tema === "black-friday";
+  const natal = tema === "natal";
   // Seção de Natal: só com o Modo Natal no ar e a categoria "Natal 2026" com produtos publicados.
   const categoriaNatal = natal ? categorias.find((c) => c.slug === "natal-2026") : undefined;
   const natalProdutos = categoriaNatal ? await listarProdutos({ categoriaId: categoriaNatal.id, ordenar: "maior-desconto", limite: 4 }) : null;
@@ -50,6 +53,7 @@ export default async function PaginaInicial() {
       {/* Apresentação */}
       <section className="relative border-b-[3px] border-tinta bg-neon">
         {natal && <NatalNeve />}
+        {bf && <BfChuva />}
         <div className="relative z-10 mx-auto flex max-w-7xl flex-wrap items-center gap-14 px-4 pt-10 pb-14 sm:px-8 lg:pt-16 lg:pb-20">
           <div className="min-w-0 flex-[1_1_480px]">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-tinta bg-white px-3.5 py-1.5 text-[15px] font-bold">
@@ -179,18 +183,27 @@ export default async function PaginaInicial() {
 
       {/* Radar de ofertas */}
       {principal && (
-        <section id="ofertas" className="mx-auto max-w-7xl px-4 pt-16 pb-6 sm:px-8 lg:pt-24">
+        <section id="ofertas" className={bf ? "mt-16 border-y-[3px] border-bf bg-bf text-white lg:mt-24" : undefined}>
+          <div className={`mx-auto max-w-7xl px-4 sm:px-8 ${bf ? "pt-14 pb-14 lg:pt-20 lg:pb-20" : "pt-16 pb-6 lg:pt-24"}`}>
           <div className="mb-9 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div>
-              <h2 className="vm-titulo">Radar de ofertas</h2>
-              <p className="mt-3 max-w-[52ch] text-lg text-cinza">O valor riscado é o último preço que o site registrou antes da queda.</p>
+              {bf && (
+                <p className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-white bg-sol px-3.5 py-1 text-sm font-black text-tinta">
+                  <IconeBf tamanho={18} />
+                  Black Friday · 27/11
+                </p>
+              )}
+              <h2 className="vm-titulo">{bf ? "Preço que caiu de verdade" : "Radar de ofertas"}</h2>
+              <p className={`mt-3 max-w-[52ch] text-lg ${bf ? "text-[#d9cdf2]" : "text-cinza"}`}>
+                O valor riscado é o último preço que o site registrou antes da queda.{bf ? " Sem desconto inventado, nem na Black Friday." : ""}
+              </p>
             </div>
-            <Link href="/promocoes" className="text-[17px] font-bold underline decoration-neon decoration-[3px] underline-offset-4">
+            <Link href="/promocoes" className={`text-[17px] font-bold underline decoration-[3px] underline-offset-4 ${bf ? "text-white decoration-sol" : "decoration-neon"}`}>
               Ver todas as promoções
             </Link>
           </div>
 
-          <div className="flex flex-wrap gap-7">
+          <div className="flex flex-wrap gap-7 text-tinta">
             <article className="vm-cartao vm-laco relative flex min-w-0 flex-[1_1_480px] flex-col gap-4 rounded-[30px] border-[3px] border-tinta bg-pessego p-5 shadow-duro sm:p-6">
               <div className="relative rounded-[22px] border-2 border-tinta bg-white">
                 <div className="mx-auto max-w-[360px] overflow-hidden rounded-[22px]">
@@ -239,6 +252,7 @@ export default async function PaginaInicial() {
                 ))}
               </ul>
             )}
+          </div>
           </div>
         </section>
       )}

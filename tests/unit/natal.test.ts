@@ -35,3 +35,17 @@ describe("enfeites do Modo Natal", () => {
     expect(renderToStaticMarkup(createElement(NatalNeve))).toBe(renderToStaticMarkup(createElement(NatalNeve)));
   });
 });
+
+import { BfChuva, BfFaixa, IconeBf } from "@/components/site/BlackFriday";
+
+describe("enfeites do tema Black Friday", () => {
+  it("faixa e chuva são decorativas, e a chuva é igual a cada renderização", () => {
+    const faixa = renderToStaticMarkup(createElement(BfFaixa));
+    const chuva = renderToStaticMarkup(createElement(BfChuva));
+    expect(faixa).toContain('aria-hidden="true"');
+    expect(chuva).toContain('aria-hidden="true"');
+    expect((chuva.match(/<i /g) ?? []).length).toBe(18);
+    expect(chuva).toBe(renderToStaticMarkup(createElement(BfChuva)));
+    expect(renderToStaticMarkup(createElement(IconeBf))).toContain('aria-hidden="true"');
+  });
+});

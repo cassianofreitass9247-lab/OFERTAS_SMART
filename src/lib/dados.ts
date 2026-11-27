@@ -38,17 +38,22 @@ function falha(contexto: string, mensagem: string): never {
   throw new Error(`Não foi possível carregar ${contexto}: ${mensagem}`);
 }
 
-/** Enfeites de Natal ligados agora? Um erro do banco (ou a migração 0016 ainda não aplicada) conta como "não": o tema nunca derruba a página. */
-export const modoNatalAtivo = cache(async (): Promise<boolean> => {
+export type TemaSite = "natal" | "black-friday" | "nenhum";
+
+/** Tema do site no ar agora (Natal ou Black Friday; o Natal vale se os períodos se cruzarem). Um erro do banco (ou migração ainda não aplicada) conta como "nenhum": o tema nunca derruba a página. */
+export const temaAtivo = cache(async (): Promise<TemaSite> => {
   try {
     const sb = clientePublico();
-    if (!sb) return false;
-    const { data, error } = await sb.rpc("modo_natal_ativo");
-    return !error && data === true;
+    if (!sb) return "nenhum";
+    const { data, error } = await sb.rpc("tema_ativo");
+    return !error && (data === "natal" || data === "black-friday") ? data : "nenhum";
   } catch {
-    return false;
+    return "nenhum";
   }
 });
+
+/** Enfeites de Natal no ar agora? */
+export const modoNatalAtivo = async (): Promise<boolean> => (await temaAtivo()) === "natal";
 
 export async function listarCategorias(): Promise<Categoria[]> {
   const sb = clientePublico();

@@ -12,11 +12,12 @@ import {
   Marca,
   PorOfertaSmart,
 } from "@/components/site/Icones";
+import { BfFaixa, IconeBf } from "@/components/site/BlackFriday";
 import { IconeArvore, NatalLuzes } from "@/components/site/Natal";
 import { ContadorSalvos, SalvosProvider } from "@/components/site/Salvos";
 import { bancoConfigurado, INSTAGRAM_URL, NOME_SITE, TELEGRAM_URL } from "@/lib/config";
 import type { Categoria } from "@/lib/database.types";
-import { listarCategorias, listarCupons, modoNatalAtivo } from "@/lib/dados";
+import { listarCategorias, listarCupons, temaAtivo } from "@/lib/dados";
 import { F, MARCA } from "@/lib/marca";
 
 const MAX_CATEGORIAS_NO_MENU = 8;
@@ -44,7 +45,9 @@ async function temCuponsVigentes(): Promise<boolean> {
 }
 
 export default async function LayoutSite({ children }: { children: React.ReactNode }) {
-  const natal = await modoNatalAtivo();
+  const tema = await temaAtivo();
+  const natal = tema === "natal";
+  const bf = tema === "black-friday";
   const [{ lista: categorias, temMais, natal: categoriaNatal }, comCupons] = await Promise.all([categoriasDoMenu(natal), temCuponsVigentes()]);
   const chamada = TELEGRAM_URL
     ? { href: TELEGRAM_URL, rotulo: "Receber ofertas", icone: <IconeSino /> }
@@ -52,7 +55,7 @@ export default async function LayoutSite({ children }: { children: React.ReactNo
 
   return (
     <SalvosProvider>
-      <div data-natal={natal ? "on" : undefined} className="min-h-screen overflow-x-clip bg-white text-tinta">
+      <div data-natal={natal ? "on" : undefined} data-bf={bf ? "on" : undefined} className="min-h-screen overflow-x-clip bg-white text-tinta">
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-white focus:p-3">
           Pular para o conteúdo
         </a>
@@ -74,6 +77,7 @@ export default async function LayoutSite({ children }: { children: React.ReactNo
           </p>
         </div>
         {natal && <NatalLuzes />}
+        {bf && <BfFaixa />}
 
         <header className="sticky top-0 z-50 border-b-[3px] border-tinta bg-neon">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-7 gap-y-3 px-4 pt-3.5 sm:px-8">
@@ -150,6 +154,15 @@ export default async function LayoutSite({ children }: { children: React.ReactNo
                   {categoriaNatal.nome}
                 </Link>
               )}
+              {bf && (
+                <Link
+                  href="/promocoes"
+                  className="vm-btn inline-flex min-h-11 flex-none items-center gap-2 rounded-full border-[2.5px] border-bf bg-bf px-4 text-[15px] font-extrabold text-sol no-underline"
+                >
+                  <IconeBf />
+                  Black Friday
+                </Link>
+              )}
               {comCupons && (
                 <Link
                   href="/cupons"
@@ -214,6 +227,12 @@ export default async function LayoutSite({ children }: { children: React.ReactNo
               <p className="inline-flex w-fit items-center gap-2 rounded-full bg-sol px-3.5 py-1 text-[15px] font-black text-tinta">
                 <IconeArvore tamanho={18} />
                 Boas festas {F.da} e da Vitrine!
+              </p>
+            )}
+            {bf && (
+              <p className="inline-flex w-fit items-center gap-2 rounded-full bg-sol px-3.5 py-1 text-[15px] font-black text-tinta">
+                <IconeBf tamanho={18} />
+                Black Friday sem pegadinha: só mostramos desconto quando o preço caiu no nosso histórico.
               </p>
             )}
             <p className="max-w-[70ch] text-[15px] leading-relaxed text-[#d7c8f5]">

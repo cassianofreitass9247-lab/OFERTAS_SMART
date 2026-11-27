@@ -78,6 +78,11 @@ export type TemaConfig = {
   natal_inicio: string;
   /** Dia em que os enfeites saem (já sem enfeites nesse dia), AAAA-MM-DD. */
   natal_fim: string;
+  bf_ativo: boolean;
+  /** Primeiro dia do tema Black Friday (Brasília), AAAA-MM-DD. */
+  bf_inicio: string;
+  /** Dia em que o tema Black Friday sai (já sem tema nesse dia), AAAA-MM-DD. */
+  bf_fim: string;
   atualizado_em: string;
 };
 
@@ -271,7 +276,7 @@ export type Database = {
       tema_config: {
         Row: TemaConfig;
         Insert: never;
-        Update: Partial<Pick<TemaConfig, "natal_ativo" | "natal_inicio" | "natal_fim" | "atualizado_em">>;
+        Update: Partial<Pick<TemaConfig, "natal_ativo" | "natal_inicio" | "natal_fim" | "bf_ativo" | "bf_inicio" | "bf_fim" | "atualizado_em">>;
         Relationships: [];
       };
       cupons: { Row: Cupom; Insert: CupomGravavel; Update: Partial<CupomGravavel>; Relationships: [] };
@@ -287,6 +292,7 @@ export type Database = {
     Functions: {
       eh_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       modo_natal_ativo: { Args: Record<PropertyKey, never>; Returns: boolean };
+      tema_ativo: { Args: Record<PropertyKey, never>; Returns: string };
       destaques_previa: { Args: Record<PropertyKey, never>; Returns: Json };
       destaques_rodar_admin: { Args: Record<PropertyKey, never>; Returns: Json };
       destaques_rodar_agendado: { Args: { p_chave: string }; Returns: Json };
